@@ -1,0 +1,548 @@
+{
+  "name": "Main",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "Image Result",
+        "completionMessage": "=<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n  <title>Generated Image — Result</title>\n  <style>\n    body {\n      margin: 0;\n      min-height: 100vh;\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      background: radial-gradient(circle at top left, #3f5efb33, transparent),\n                  radial-gradient(circle at bottom right, #833ab433, transparent),\n                  linear-gradient(180deg, #0f1724, #07152a);\n      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    }\n\n    .frame {\n      max-width: 90vw;\n      max-height: 90vh;\n      border-radius: 20px;\n      overflow: hidden;\n      box-shadow: 0 20px 40px rgba(0,0,0,0.6);\n      background: rgba(255,255,255,0.02);\n      border: 1px solid rgba(255,255,255,0.08);\n      backdrop-filter: blur(8px) saturate(120%);\n      transition: transform .3s ease, box-shadow .3s ease;\n    }\n\n    .frame:hover {\n      transform: scale(1.01) translateY(-6px);\n      box-shadow: 0 28px 60px rgba(0,0,0,0.7);\n    }\n\n    img {\n      display: block;\n      max-width: 100%;\n      max-height: 100%;\n      object-fit: contain;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"frame\">\n    <img src=\"data:image/{{ $binary['data'].fileExtension }};base64,{{ $json.data }}\" alt=\"Generated result\" />\n(should also be downloaded if you don't see anything)\n  </div> ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.3,
+      "position": [
+        2064,
+        80
+      ],
+      "id": "dccd7473-bcb4-46c9-964b-fdd8aae4b66f",
+      "name": "Get File as Result1",
+      "webhookId": "5950f1c1-d974-4ce9-b0c3-4cced46159ae"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "2a26d9c0-f9b0-4fa0-bf40-244e2989be29",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1872,
+        80
+      ],
+      "id": "73d1ea7c-ba8e-4697-8f95-e6b8802bbf6b",
+      "name": "Image as String + All other data1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.result.sample }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1392,
+        96
+      ],
+      "id": "893ac4f9-acb4-4513-9964-31be8e4e7e52",
+      "name": "Get Result"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Start FLUX Generation Job5').item.json.polling_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        928,
+        112
+      ],
+      "id": "ba77f45a-ca8f-415b-bb75-065296df3631",
+      "name": "Do the Polling",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "qck3gmqxO2pVsLqN",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d35ae158-063c-49e6-a13b-3c7fe086534f",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "=Ready",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        112
+      ],
+      "id": "ad1eec82-ff34-43fe-a992-88bd04d1dd1b",
+      "name": "Is it ready?"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        352
+      ],
+      "id": "0d289ce5-f67b-4ab6-b992-c51afdae2462",
+      "name": "Wait",
+      "webhookId": "91c72a89-0871-4cf3-9257-21c3fc80d117"
+    },
+    {
+      "parameters": {
+        "content": "## ✨ Get the Result\n",
+        "height": 256,
+        "width": 256,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1312,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "5ec801e7-7dae-43bc-9a8c-f039182c43d3",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "## The Result comes Asynchronous\n\n\n\n\n\n\n\n\n\nYou can leave this block. we essentially are checking back every 1second if the image is done",
+        "height": 288,
+        "width": 352,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        944,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "209d6509-e7a8-47c3-bf9b-6f2401bbbc0e",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "## Show the Image\n\n### Give the file back",
+        "height": 400,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1600,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "be15993f-dce9-4367-bf59-6ae66d17b309",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "## Start a Black Forst Lab Job\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n^--- Here you can customize Parameters and Model",
+        "height": 432,
+        "width": 272
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "7af1f6a4-b957-4959-85db-747cc2108c77",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Compile the information as requirements and instructions to generate an image with flux. The following information shall be used.\n{{ $json['1. What feeling do you want this new space to have?'] }}{{ $json['2. What is the most important thing this project must have to improve our neighborhood?'] }}{{ $json['3. What kind of vibe do you prefer for this space?'] }}{{ $json['4. Do you have specific ideas and suggestions for this project?'] }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -144,
+        240
+      ],
+      "id": "f764a6b5-9501-42a5-b336-d03d8ede4614",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-3-5-sonnet-20241022",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 3.5 (New)"
+        },
+        "options": {
+          "maxTokensToSample": 5000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        432
+      ],
+      "id": "60745ed8-558e-41f4-a960-b3167d9aed0c",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "9jvgG7MOgzr255KO",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Black Forest Lab Image Edit",
+        "formDescription": "Add Image and your Edits below",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Image",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -528,
+        112
+      ],
+      "id": "5cf7a443-62a7-49ee-8cab-1369bb4174da",
+      "name": "On form submission",
+      "webhookId": "2ca07e1b-6aef-42bb-a6a6-61eb5ddf544e"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "Image",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "d0d5f2ce-b53b-47f5-9223-58d82570de64",
+      "name": "Make File Base"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        160,
+        80
+      ],
+      "id": "711073be-012f-46ab-bd78-e0f8e719f534",
+      "name": "Image + Form Input"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.bfl.ai/v1/flux-kontext-pro",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "x-key",
+              "value": "142f39fa-34ab-4bf2-af40-c23a29d93ba4"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.Prompt }}"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "5:2"
+            },
+            {
+              "name": "input_image",
+              "value": "=data:image/png;base64,{{ $json.data }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        544,
+        112
+      ],
+      "id": "e6c1f55d-5bc0-4781-a0db-496324d53f3d",
+      "name": "Start FLUX Generation Job7"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Al0_Udo6tH55hMebM6FwDHydeyy__ScBP0uIQT_2-Sk",
+          "mode": "list",
+          "cachedResultName": "Community_Form_Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Al0_Udo6tH55hMebM6FwDHydeyy__ScBP0uIQT_2-Sk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 762694432,
+          "mode": "list",
+          "cachedResultName": "Tabellenblatt1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Al0_Udo6tH55hMebM6FwDHydeyy__ScBP0uIQT_2-Sk/edit#gid=762694432"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -320,
+        224
+      ],
+      "id": "00cbbd98-9a64-4674-9d0e-b4f894da1067",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pwVausIOWGAB9CXT",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Image as String + All other data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image as String + All other data1": {
+      "main": [
+        [
+          {
+            "node": "Get File as Result1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Result": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Image as String + All other data1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Do the Polling": {
+      "main": [
+        [
+          {
+            "node": "Is it ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it ready?": {
+      "main": [
+        [
+          {
+            "node": "Get Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Do the Polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Image + Form Input",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Make File Base",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make File Base": {
+      "main": [
+        [
+          {
+            "node": "Image + Form Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image + Form Input": {
+      "main": [
+        [
+          {
+            "node": "Start FLUX Generation Job7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start FLUX Generation Job7": {
+      "main": [
+        [
+          {
+            "node": "Do the Polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4c551dd0-e136-4cdc-93b6-5cb95c12a600",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "91b3b3af650ec77475e3e214e6ac500e98bf98ece542d198bc23abc730989976"
+  },
+  "id": "aCzx1svWoDQa6sDE",
+  "tags": []
+}
